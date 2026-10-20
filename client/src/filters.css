@@ -1,0 +1,8 @@
+.city-filter { margin: -4px 0 20px; display: flex; flex-direction: column; gap: 10px; }
+.pills { display: flex; flex-wrap: wrap; gap: 8px; }
+.pill {
+  background: var(--surface); border: 1px solid var(--line); color: var(--muted); border-radius: 999px;
+  padding: 6px 14px; font: 500 0.85rem var(--sans); cursor: pointer; transition: color 0.15s, border-color 0.15s;
+}
+.pill:hover { color: var(--text); }
+.pill.on { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 600; }

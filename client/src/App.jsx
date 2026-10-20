@@ -5,6 +5,7 @@ import Movie from './pages/Movie.jsx'
 import Show from './pages/Show.jsx'
 import AuthPage from './pages/AuthPage.jsx'
 import MyBookings from './pages/MyBookings.jsx'
+import Admin from './pages/Admin.jsx'
 
 function RequireAuth({ children }) {
   const { user, ready } = useAuth()
@@ -28,6 +29,7 @@ export default function App() {
           <nav className="nav-links">
             <NavLink to="/" end>Movies</NavLink>
             {user && <NavLink to="/bookings">My bookings</NavLink>}
+            {user?.role === 'admin' && <NavLink to="/admin">Admin</NavLink>}
             {user ? (
               <>
                 <span className="nav-user">{displayName}</span>
@@ -48,6 +50,7 @@ export default function App() {
           <Route path="/login" element={<AuthPage mode="login" />} />
           <Route path="/register" element={<AuthPage mode="register" />} />
           <Route path="/bookings" element={<RequireAuth><MyBookings /></RequireAuth>} />
+          <Route path="/admin/*" element={<RequireAuth><Admin /></RequireAuth>} />
           <Route path="*" element={<p className="muted center">Page not found.</p>} />
         </Routes>
       </main>

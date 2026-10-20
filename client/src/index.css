@@ -205,7 +205,9 @@ input:focus { border-color: var(--accent); }
   .seat { width: 32px; height: 30px; }
   .seat.type-recliner { width: 38px; }
   .nav-user { display: none; }
-  .nav-links { gap: 12px; }
+  .nav-links { gap: 12px; font-size: 0.85rem; }
+  .nav-links a, .nav-links .btn { white-space: nowrap; }
+  .brand { font-size: 0; } /* logo mark only; .brand-mark keeps its own size */
   .movie-head { align-items: center; }
   .poster-lg { width: 96px; }
   .grid { grid-template-columns: repeat(2, 1fr); gap: 12px; }

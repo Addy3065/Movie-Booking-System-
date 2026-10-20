@@ -1,12 +1,15 @@
+import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { useFetch } from '../useFetch.js'
 import { fmt } from '../api.js'
 import { posterStyle } from './Movies.jsx'
+import CityFilter from '../CityFilter.jsx'
 
 export default function Movie() {
   const { id } = useParams()
   const movie = useFetch(`/movies/${id}`)
   const shows = useFetch(`/shows?movie_id=${id}`)
+  const [cinemaIds, setCinemaIds] = useState(null) // null = every city
 
   if (movie.loading) return <p className="muted">Loading…</p>
   if (movie.error) return <p className="alert">{movie.error.message}</p>
@@ -15,6 +18,7 @@ export default function Movie() {
   // group shows by day
   const byDay = {}
   for (const s of shows.data || []) {
+    if (cinemaIds && !cinemaIds.includes(s.cinema_id)) continue
     const day = fmt.date(s.show_time)
     ;(byDay[day] ||= []).push(s)
   }
@@ -34,6 +38,7 @@ export default function Movie() {
       </section>
 
       <h2 className="section-title">Showtimes</h2>
+      <CityFilter movieId={id} onChange={setCinemaIds} />
       {shows.loading && <p className="muted">Loading…</p>}
       {shows.error && <p className="alert">{shows.error.message}</p>}
       {shows.data?.length === 0 && <p className="muted">No upcoming shows for this movie.</p>}
