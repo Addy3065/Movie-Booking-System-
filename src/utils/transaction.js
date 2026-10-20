@@ -1,18 +1,19 @@
+// this file maintains the required ACID properties for all transacitons (no dirty read and allowd non repeatable reads )
+
 const { pool } = require("../../db/db");
 
 async function withTransaction(callback) {
   const client = await pool.getConnection();
   let broken = false;
   try {
-    // match Postgres' default so locking reads always see the latest committed rows
-    await client.query("SET TRANSACTION ISOLATION LEVEL READ COMMITTED");
-    await client.beginTransaction();
+    await client.query("SET TRANSACTION ISOLATION LEVEL READ COMMITTED"); // by default sql has level : repeatable read
+    await client.beginTransaction(); //BEGIN
     const result = await callback(client);
-    await client.commit();
+    await client.commit(); //COMMIT
     return result;
   } catch (err) {
     try {
-      await client.rollback();
+      await client.rollback(); //ROLLBACK
     } catch (rollbackErr) {
       broken = true; // connection if broken destroy it on release
       console.error("ROLLBACK failed:", rollbackErr);

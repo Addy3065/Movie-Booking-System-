@@ -8,6 +8,7 @@ const SALT_ROUNDS = 10; // determines the computational time to calculate hash f
 const MIN_PASSWORD_LENGTH = 8; // for security
 const DUMMY_HASH = bcrypt.hashSync("not-a-real-password", SALT_ROUNDS);
 
+//REGISTER
 async function register(req, res) {
   const body = req.body || {};
 
@@ -27,6 +28,8 @@ async function register(req, res) {
   // HASHING PASSWORD HERE
   const passwordHash = await bcrypt.hash(password, SALT_ROUNDS);
 
+  // password hashed before adding to db
+
   // creating user here
   let user;
   try {
@@ -39,12 +42,14 @@ async function register(req, res) {
     throw err;
   }
 
-  // creating token here
+  // generates token
   const token = signToken({
     userId: user.user_id,
     email: user.email,
     role: user.role,
   });
+
+  // sending token to client side
   res.status(201).json({
     user: { user_id: user.user_id, name: user.name, email: user.email },
     token,

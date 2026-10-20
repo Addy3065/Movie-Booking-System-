@@ -4,7 +4,7 @@ const { parsePositiveInt } = require("../utils/validate");
 const LOCK_MINUTES = 5;
 const PAYMENT_WINDOW_MINUTES = 10;
 const MAX_SEATS_PER_REQUEST = 10;
-const BOOKING_CUTOFF_MINUTES = 30;
+const BOOKING_CUTOFF_MINUTES = 30; // stop booking 30minutes the show
 
 function parseSeatRequest({ showId, showSeatIds, userId }) {
   const uid = Number(userId);
@@ -79,7 +79,7 @@ async function releaseStalePendingBookings(client, ids) {
   );
   if (cancelled.length === 0) return;
 
-  const cancelledIds = cancelled.map((r) => r.booking_id);
+  const cancelledIds = cancelled.map((r) => r.booking_id); // extracting bookingId from a full row
   await client.query(
     "UPDATE bookings SET status = 'cancelled' WHERE booking_id IN (?)",
     [cancelledIds],
@@ -112,10 +112,12 @@ async function lockSeats(client, request) {
     [sid, ids],
   );
 
+  // very important ATOMICITY
   if (rows.length !== ids.length) {
     throw httpError(404, "One or more seats do not belong to this show");
   }
 
+  // new and also very important
   const unavailable = rows
     .filter(
       (r) =>
@@ -139,6 +141,7 @@ async function lockSeats(client, request) {
      WHERE show_seat_id IN (?)`,
     [uid, LOCK_MINUTES, ids],
   );
+
   const [locked] = await client.query(
     `SELECT show_seat_id, locked_until
      FROM show_seats
@@ -163,6 +166,8 @@ async function confirmBooking(client, request) {
      FOR UPDATE`,
     [sid, ids],
   );
+
+  // gathering all information about the seats that were locked
   const [rows] = await client.query(
     `SELECT ss.show_seat_id,
             ss.status,
@@ -208,6 +213,7 @@ async function confirmBooking(client, request) {
   );
   const total = (totalPaise / 100).toFixed(2);
 
+  // inserting the new booking into the bookings table
   const [inserted] = await client.query(
     `INSERT INTO bookings (user_id, status, total_amount)
      VALUES (?, 'pending', ?)`,
@@ -220,11 +226,13 @@ async function confirmBooking(client, request) {
   );
   const booking = bookingRows[0];
 
+  // bookings seats with booking id , show_seat_id and it's price
   await client.query(
     `INSERT INTO booking_seats (booking_id, show_seat_id, price) VALUES ?`,
     [rows.map((r) => [booking.booking_id, r.show_seat_id, r.price])],
   );
 
+  // extends the lock for next 10 minutes
   await client.query(
     `UPDATE show_seats
      SET locked_until = NOW(3) + INTERVAL ? MINUTE

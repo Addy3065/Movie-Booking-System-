@@ -1,6 +1,6 @@
 -- =========================================================
 -- Movie Ticket Booking System - Database Schema
--- MySQL 8 DDL (InnoDB)
+-- MySQL 8 DDL (InnoDB)(default storage engine is innoDB)
 -- Creation order respects FK dependencies (parents before children)
 -- =========================================================
 

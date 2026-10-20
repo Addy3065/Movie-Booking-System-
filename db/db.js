@@ -12,6 +12,7 @@ const pool = mysql.createPool({
 
 async function checkConnection() {
   const [rows] = await pool.query("SELECT NOW() AS now");
+  // rows is an array of object like [{col_1:value,col_2:value....}] -----> index 0 : 1st row, index 1 :2nd row
   console.log("✅ Database connected at", rows[0].now);
 }
 

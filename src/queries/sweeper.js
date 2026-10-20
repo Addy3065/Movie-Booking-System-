@@ -1,4 +1,5 @@
 async function expirePendingBookings(client) {
+  //looking for stale bookings
   const [stale] = await client.query(
     `SELECT b.booking_id
      FROM bookings b
@@ -15,6 +16,7 @@ async function expirePendingBookings(client) {
   );
   const cancelledIds = stale.map((r) => r.booking_id);
 
+  //cancelling stale bookings
   if (cancelledIds.length > 0) {
     await client.query(
       `UPDATE bookings
@@ -36,6 +38,7 @@ async function expirePendingBookings(client) {
        FOR UPDATE`,
       [cancelledIds],
     );
+    //setting cancelled seats as available
     if (seats.length > 0) {
       await client.query(
         `UPDATE show_seats
@@ -50,6 +53,7 @@ async function expirePendingBookings(client) {
     ]);
   }
 
+  // freeing up locked bookings
   const [loneSeats] = await client.query(
     `SELECT ss.show_seat_id
      FROM show_seats ss

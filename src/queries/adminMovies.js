@@ -48,17 +48,16 @@ async function deleteMovie(id) {
   const [result] = await pool.query(
     `DELETE FROM movies
      WHERE movie_id = ?
-       AND NOT EXISTS (SELECT 1 FROM shows WHERE shows.movie_id = ?)`,
+       AND NOT EXISTS (SELECT 1 FROM shows WHERE shows.movie_id = ?)`, // on delete restrict
     [movieId, movieId],
   );
   if (result.affectedRows > 0) {
     return movieId;
   }
 
-  const [exists] = await pool.query(
-    "SELECT 1 FROM movies WHERE movie_id = ?",
-    [movieId],
-  );
+  const [exists] = await pool.query("SELECT 1 FROM movies WHERE movie_id = ?", [
+    movieId,
+  ]);
   if (exists.length === 0) {
     throw httpError(404, "Movie not found");
   }

@@ -1,16 +1,16 @@
 const express = require("express");
 const cors = require("cors");
 require("dotenv").config();
+
+//local modules
 const { pool, checkConnection } = require("./db/db");
 const { startExpirySweeper } = require("./src/utils/expirySweeper");
 const { notFound, errorHandler } = require("./src/middleware/errorHandler");
-
 const movieRoutes = require("./src/routes/movieRoutes");
 const cinemaRoutes = require("./src/routes/cinemaRoutes");
 const showRoutes = require("./src/routes/showRoutes");
 const seatMapRoutes = require("./src/routes/seatMapRoutes");
 const adminRoutes = require("./src/routes/admin");
-
 const authRoutes = require("./src/routes/auth");
 
 const app = express();
