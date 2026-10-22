@@ -1,3 +1,4 @@
+// my sql error codenames
 const DB_ERRORS = {
   ER_DATA_TOO_LONG: [400, "A value is too long"],
   ER_WARN_DATA_OUT_OF_RANGE: [400, "A numeric value is out of range"],
@@ -15,9 +16,11 @@ function notFound(req, res) {
 }
 
 function errorHandler(err, req, res, next) {
+  // headerssent : boolean property that indicates whether http headers for a response have already been sent to client
   if (res.headersSent) {
     return next(err);
   }
+  // if the response has been sent to client then express reverts backs to its own error class
 
   if (err.type === "entity.parse.failed") {
     return res.status(400).json({ error: "Malformed JSON body" });
@@ -31,7 +34,8 @@ function errorHandler(err, req, res, next) {
     return res.status(err.status).json(body);
   }
 
-  const dbError = typeof err.code === "string" ? DB_ERRORS[err.code] : undefined;
+  const dbError =
+    typeof err.code === "string" ? DB_ERRORS[err.code] : undefined;
   if (dbError) {
     return res.status(dbError[0]).json({ error: dbError[1] });
   }

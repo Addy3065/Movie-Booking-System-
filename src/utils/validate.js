@@ -1,5 +1,6 @@
 const { httpError } = require("./httpError");
 
+// REGEX(regular expression) : /...../
 const INT_MAX = 2147483647;
 const DIGITS = /^\d+$/;
 const DECIMAL = /^\d+(\.\d+)?$/;
@@ -9,7 +10,7 @@ const PASSWORD_MAX_BYTES = 72;
 function toInteger(value) {
   const plain =
     (typeof value === "number" && Number.isSafeInteger(value)) ||
-    (typeof value === "string" && DIGITS.test(value));
+    (typeof value === "string" && DIGITS.test(value)); // .test is used to validate REGEX
   return plain ? Number(value) : NaN;
 }
 
