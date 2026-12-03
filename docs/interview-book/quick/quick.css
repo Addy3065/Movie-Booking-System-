@@ -1,0 +1,14 @@
+/* short guide: cover and contents share page 1, chapters flow without forced page breaks */
+html { font-size: 9.6pt; }
+pre { font-size: 7.7pt; padding: 2.4mm 3mm; }
+table { font-size: 8.4pt; }
+th, td { padding: 1.2mm 1.8mm; }
+.cover { height: auto; padding-top: 10mm; padding-bottom: 8mm; break-after: auto; }
+.cover-title { font-size: 32pt; }
+.toc { break-after: page; }
+.toc h2 { font-size: 16pt; margin-top: 4mm; }
+.toc li li { display: none; }
+.toc > ul > li { margin-top: 1.2mm; }
+h1 { break-before: auto; margin-top: 8mm; font-size: 20pt; }
+.toc + h1 { break-before: page; margin-top: 0; }
+h2 { margin-top: 6mm; }

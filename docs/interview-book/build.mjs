@@ -1,5 +1,6 @@
-// Builds docs/Backend-Interview-Handbook.pdf from the chapter files in this folder.
-// Usage: node docs/interview-book/build.mjs
+// Builds the interview PDFs.
+// Usage: node docs/interview-book/build.mjs          → docs/Backend-Interview-Handbook.pdf (full book, this folder)
+//        node docs/interview-book/build.mjs quick    → docs/Backend-Interview-Quick-Guide.pdf (short version, quick/)
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -9,9 +10,12 @@ import { createRequire } from 'node:module';
 const require = createRequire('/home/ubuntu/agent-orch/package.json');
 const { chromium } = require('playwright-core');
 
-const dir = path.dirname(fileURLToPath(import.meta.url));
-const out = path.resolve(dir, '..', 'Backend-Interview-Handbook.pdf');
+const root = path.dirname(fileURLToPath(import.meta.url));
+const quick = process.argv[2] === 'quick';
+const dir = quick ? path.join(root, 'quick') : root;
+const out = path.resolve(root, '..', quick ? 'Backend-Interview-Quick-Guide.pdf' : 'Backend-Interview-Handbook.pdf');
 const html = path.join(dir, 'book.html');
+const title = quick ? 'Marquee Backend Interview Quick Guide' : 'Marquee Backend Interview Handbook';
 
 const chapters = fs.readdirSync(dir).filter((f) => /^\d\d-.*\.md$/.test(f)).sort();
 
@@ -23,9 +27,10 @@ execFileSync('pandoc', [
   '--toc',
   '--toc-depth=2',
   '--highlight-style=tango',
-  `--css=${path.join(dir, 'book.css')}`,
+  `--css=${path.join(root, 'book.css')}`,
+  ...(quick ? [`--css=${path.join(dir, 'quick.css')}`] : []),
   '--embed-resources',
-  '--metadata=title:Marquee Backend Interview Handbook',
+  `--metadata=title:${title}`,
   `--template=${path.join(dir, 'template.html')}`,
   `--output=${html}`,
 ]);
@@ -40,7 +45,7 @@ await page.pdf({
   displayHeaderFooter: true,
   headerTemplate: '<span></span>',
   footerTemplate: `<div style="width:100%;font-family:Inter,system-ui,sans-serif;font-size:8px;color:#8a8a8e;padding:0 18mm;display:flex;justify-content:space-between">
-      <span>Marquee · Backend Interview Handbook</span><span class="pageNumber"></span></div>`,
+      <span>${title.replace('Marquee ', 'Marquee · ')}</span><span class="pageNumber"></span></div>`,
   margin: { top: '18mm', bottom: '18mm', left: '18mm', right: '18mm' },
 });
 await browser.close();
