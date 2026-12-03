@@ -1,3 +1,4 @@
 node_modules/
 .env
 .agent-orch/shots/
+docs/interview-book/book.html
